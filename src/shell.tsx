@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BotIcon, BoxesIcon, CheckIcon, LayoutTemplateIcon, RadioTowerIcon, ChevronsUpDownIcon, CloudIcon, GlobeIcon, KeyRoundIcon, LayoutDashboardIcon, ListChecksIcon, LogOutIcon, LucideIcon, ServerIcon, ShieldCheckIcon, UserCogIcon, UsersIcon } from "lucide-react";
 import "./index.css";
@@ -29,15 +29,22 @@ const render = (node: React.ReactNode) => createRoot(document.getElementById("ro
 /** Start a console page. The server has already checked the session before sending the document. */
 export function consolePage(name: string, View: React.ComponentType<PageProps>) { render(<Frame name={name} View={View} />); }
 /** Start a signed-out page (sign in, sign up, links from emails). */
-export function plainPage(node: React.ReactNode) {
-  render(
-    <div className="relative isolate flex min-h-svh overflow-hidden">
-      <Sky />
-      <main className="mx-auto flex w-full max-w-sm flex-col justify-center gap-8 px-4 py-10 lg:mr-0 lg:ml-[max(4rem,10vw)]">
-        <Brand />
-        <div className="grid gap-6">{node}</div>
+export function plainPage(node: React.ReactNode) { render(<Plain>{node}</Plain>); }
+
+/** The landing page's night sky, with the form on a card that the kite's string is tied to. */
+function Plain({ children }: { children: React.ReactNode }) {
+  const card = useRef<HTMLDivElement>(null);
+  return (
+    <div className="night-sky relative isolate flex min-h-svh overflow-hidden">
+      <div aria-hidden="true" className="stars absolute inset-x-0 top-0 -z-10 h-[60%]" />
+      <Sky card={card} />
+      <main className="mx-auto flex w-full max-w-[26rem] flex-col justify-center px-4 py-10 lg:mr-0 lg:ml-[max(4rem,10vw)]">
+        <div ref={card} className="bg-background/95 grid gap-8 rounded-2xl border border-white/10 p-6 shadow-[0_40px_90px_-30px_rgba(3,8,32,0.85)] sm:p-8">
+          <Brand />
+          <div className="grid gap-6">{children}</div>
+        </div>
       </main>
-    </div>,
+    </div>
   );
 }
 
@@ -67,7 +74,7 @@ function Frame({ name, View }: { name: string; View: React.ComponentType<PagePro
                 <SidebarGroupContent>
                   <SidebarMenu>
                     {links.filter(([k]) => k !== "admin" || name === "admin" || me?.user.is_admin).map(([k, label, Icon]) => (
-                      <SidebarMenuItem key={k}><SidebarMenuButton asChild isActive={k === name} tooltip={label} className="data-[active=true]:bg-background data-[active=true]:shadow-xs data-[active=true]:ring-1 data-[active=true]:ring-border/60"><a href={`/app/${k}`} aria-current={k === name ? "page" : undefined}><Icon />{<span>{label}</span>}</a></SidebarMenuButton></SidebarMenuItem>
+                      <SidebarMenuItem key={k}><SidebarMenuButton asChild isActive={k === name} tooltip={label} className="data-[active=true]:bg-white/[0.07] data-[active=true]:ring-1 data-[active=true]:ring-white/[0.06]"><a href={`/app/${k}`} aria-current={k === name ? "page" : undefined}><Icon />{<span>{label}</span>}</a></SidebarMenuButton></SidebarMenuItem>
                     ))}
                   </SidebarMenu>
                 </SidebarGroupContent>
@@ -78,8 +85,8 @@ function Frame({ name, View }: { name: string; View: React.ComponentType<PagePro
         <SidebarFooter>{me && <Account me={me} />}</SidebarFooter>
         <SidebarRail />
       </Sidebar>
-      <SidebarInset className="min-w-0">
-        <div className="bg-background/90 sticky top-0 z-10 flex h-13 shrink-0 items-center gap-2 border-b px-4 backdrop-blur md:rounded-t-xl md:px-6">
+      <SidebarInset className="min-w-0 bg-[radial-gradient(64rem_16rem_at_72%_-5rem,rgb(36_80_216/0.16),transparent_72%)]">
+        <div className="bg-background/70 sticky top-0 z-10 flex h-13 shrink-0 items-center gap-2 border-b px-4 backdrop-blur md:rounded-t-xl md:px-6">
           <SidebarTrigger className="-ml-1" />
           <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
           <Breadcrumb><BreadcrumbList>

@@ -1,0 +1,1 @@
+import{_ as s,j as e,B as a}from"./shell-CLTzEf3P.js";import{H as t}from"./Auth-QbiNBCn7.js";s(e.jsxs(e.Fragment,{children:[e.jsx(t,{title:"Page not found",children:"The address may be mistyped, or the page has moved."}),e.jsx(a,{asChild:!0,children:e.jsx("a",{href:"/",children:"Go to the console"})})]}));
