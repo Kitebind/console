@@ -1,33 +1,37 @@
 import { useEffect, useState } from "react";
 import { CircleCheckIcon, CircleIcon, GlobeIcon, ListChecksIcon, LucideIcon, ShieldCheckIcon, TimerIcon } from "lucide-react";
 import { cn } from "cn";
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
-import { ChartConfig, ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { api, errorOf } from "../api";
+import { App, appState, serverName, url, useServers } from "../docker";
 import { consolePage, Loading, PageProps } from "../shell";
-import { age, ago, Cols, Empty, Facts, Muted, Note, Page, Section } from "../ui";
+import { age, ago, Cols, Empty, Facts, Muted, Note, Page, Section, State } from "../ui";
 
 const MODE: Record<string, string> = { off: "Off", monitor: "Watching", block: "Blocking" };
-/** The title is the state of the product: is everything set up and running? */
+/** The title is the state of what the workspace runs: servers connected, apps deployed and working. */
 function verdict(s: any, installed: boolean): [string, string] {
-  if (!installed) return ["Let's get your first site online", "Install the agent on your server and add a site — traffic and activity show up here."];
+  if (!installed) return ["Let's get your first server online", "Install the agent on your server — apps, servers and activity show up here."];
   const checked = s.last_report ? `Last check-in ${ago(s.last_report)}.` : "No recent check-in.";
   if (s.last_report && age(s.last_report) > 600) return [`Your agent hasn't checked in ${ago(s.last_report)}`, "Agents check in every minute — make sure kite is running on your server."];
-  if (s.waf.mode === "block") return ["Protection is on", `Kite is filtering traffic and blocking threats. ${checked}`];
-  if (s.waf.mode === "monitor") return ["The firewall is watching traffic", `Nothing is blocked yet. Switch to Blocking once you're happy with what it catches. ${checked}`];
-  return ["Your sites are running without the firewall", `Rules, sites and bot checks work as set up. Turn the firewall on to filter malicious requests too. ${checked}`];
+  const online = s.servers?.online ?? 0, total = s.servers?.total ?? 0;
+  if (!total) return ["Connect a server", "Install the agent on a server to deploy apps to it and protect its sites from the console."];
+  if (!online) return ["No server is online", `None of the ${total} connected server${total === 1 ? "" : "s"} is reporting right now. Check that kite-manager, kite-serve and kite-sync are running on it.`];
+  const running = s.apps?.running ?? 0, failed = s.apps?.failed ?? 0;
+  if (failed > 0) return [`${failed} app${failed === 1 ? " needs" : "s need"} attention`, `Open Apps to see what went wrong on the last deploy. ${checked}`];
+  if (running > 0) return ["Your apps are running", `${running} app${running === 1 ? "" : "s"} running on ${online} server${online === 1 ? "" : "s"}. ${checked}`];
+  return ["Your servers are ready", `${online} of ${total} server${total === 1 ? "" : "s"} online. Deploy an app from Templates, or protect a site with the firewall.`];
 }
 
 function Overview({ tenant }: PageProps) {
   const [s, setS] = useState<any>(null);
   const [m, setM] = useState<Note>(null);
   const [activity, setActivity] = useState<any[]>([]);
+  const [apps, setApps] = useState<App[] | null>(null);
+  const { servers } = useServers(tenant.id);
   useEffect(() => { api("GET", `/api/v1/tenants/${tenant.id}/summary`).then((r) => (r.ok ? setS(r) : setM({ text: errorOf(r), ok: false }))); }, [tenant.id]);
   useEffect(() => { api("GET", `/api/v1/tenants/${tenant.id}/activity`).then((r) => { if (r.ok) setActivity(r.items || []); }); }, [tenant.id]);
+  useEffect(() => { api("GET", `/api/v1/tenants/${tenant.id}/apps`).then((r) => { if (r.ok) setApps(r.items || []); }); }, [tenant.id]);
   if (!s) return <Page title="Overview" note={m}>{!m && <Loading />}</Page>;
-  const agents = s.agents || [];
-  const online = agents.filter((a: any) => age(a.last_seen) <= 600).length;
   // any sign of life counts as installed: a report, an agent key, or traffic already flowing
   const installed = !!s.last_report || s.agent_keys > 0 || s.requests_24h > 0;
   const [title, lead] = verdict(s, installed);
@@ -44,38 +48,44 @@ function Overview({ tenant }: PageProps) {
     [ShieldCheckIcon, "Firewall", MODE[s.waf.mode], "/app/firewall", s.waf.mode !== "off"],
     [GlobeIcon, "Your sites", s.sites ? `${s.sites} protected` : "None yet", "/app/sites", s.sites > 0],
   ];
-  const top = Math.max(1, ...s.hits_24h.map((h: any) => h.count));
-  const pass = Math.max(0, s.requests_24h - s.blocked_24h);
-  const pct = (n: number) => (s.requests_24h ? `${((n / s.requests_24h) * 100).toFixed(1)}% of requests` : "No traffic yet");
-  const agentsNote = agents.length ? `${online} of ${agents.length} online · last report ${ago(s.last_report)}` : s.agent_keys > 0 ? `${s.agent_keys} key${s.agent_keys === 1 ? "" : "s"} issued, nothing reported yet` : "No agent yet";
+  const appsTotal = s.apps?.total ?? 0, appsRunning = s.apps?.running ?? 0, appsFailed = s.apps?.failed ?? 0;
+  const srvOnline = s.servers?.online ?? 0, srvTotal = s.servers?.total ?? 0;
   return (
     <Page title={title} lead={lead} note={m} action={!installed ? <Button variant="outline" asChild><a href="/app/agents#install">Install an agent</a></Button> : undefined}>
       <Facts items={[
-        ["Requests", s.requests_24h, "Last 24 hours", s.hours.map((h: Hour) => h.total)],
-        ["Let through", pass, pct(pass), s.hours.map((h: Hour) => Math.max(0, h.total - h.blocked))],
-        ["Blocked", s.blocked_24h, pct(s.blocked_24h), s.hours.map((h: Hour) => h.blocked)],
-        ["Your sites", s.sites ?? 0, s.sites ? (online ? `${online} agent${online === 1 ? "" : "s"} online` : "Agent checks in soon") : "None added yet"],
+        ["Apps", appsTotal, appsTotal === 0 ? "None deployed yet" : appsFailed > 0 ? `${appsRunning} running, ${appsFailed} failed` : `${appsRunning} running`],
+        ["Servers", srvOnline, srvTotal === 0 ? "None connected yet" : `of ${srvTotal} connected`],
+        ["Sites", s.sites ?? 0, s.sites ? "Behind the firewall" : "None protected yet"],
+        ["Bot checks", s.challenge_sites ?? 0, s.challenge_sites ? "Active" : "None set up yet"],
       ]} />
       <Cols>
         <>
-          <Section title="Traffic, last 24 hours">
-            {s.requests_24h > 0 ? <Traffic hours={s.hours} /> : <Empty>Traffic shows up here about a minute after your agent handles its first request.</Empty>}
-            {agents.length > 0 && <Muted>{agentsNote}</Muted>}
+          <Section title="Your apps" action={apps && apps.length > 0 ? <Button variant="outline" size="sm" asChild><a href="/app/templates">Deploy an app</a></Button> : undefined}>
+            {!apps ? <Loading /> : apps.length === 0 ? (
+              <Empty>No apps deployed yet. Pick one of 850+ templates or paste a compose file — kite starts it on your server.</Empty>
+            ) : (
+              <ul className="grid gap-3 text-sm">
+                {apps.slice(0, 5).map((a) => {
+                  const srv = (servers || []).find((x) => x.id === a.server_id);
+                  const [tone, label] = appState(a, srv);
+                  return (
+                    <li key={a.id} className="flex items-center justify-between gap-3">
+                      <span className="grid min-w-0">
+                        <a className="truncate font-medium hover:underline" href={`/app/apps?app=${a.id}`}>{a.name}</a>
+                        <span className="text-muted-foreground truncate text-[13px]">{serverName(srv)}{a.domains?.[0] ? ` · ${url(a.domains[0])}` : ""}</span>
+                      </span>
+                      <State tone={tone}>{label}</State>
+                    </li>
+                  );
+                })}
+                {apps.length > 5 && <li><a className="text-muted-foreground underline underline-offset-4" href="/app/apps">All {apps.length} apps</a></li>}
+              </ul>
+            )}
           </Section>
           <Section title="How each request is checked">
             <ol className="grid grid-cols-2 gap-3 lg:grid-cols-4">{stages.map(([Icon, name, text, href, on], i) => (
               <li key={name}><a href={href} className="hover:bg-accent grid gap-1 rounded-lg border p-4 text-sm transition-colors"><span className="mb-1 flex items-center justify-between"><Icon className={cn("size-5", on ? "text-primary" : "text-muted-foreground")} /><span className="text-muted-foreground text-xs tabular-nums">{i + 1}</span></span><b className="font-medium">{name}</b><span className="text-muted-foreground">{text}</span></a></li>
             ))}</ol>
-          </Section>
-          <Section title="Firewall activity">
-            {s.hits_24h.length ? (
-              <>
-                <ul className="grid gap-3 text-sm">{s.hits_24h.map((h: any) => (
-                  <li key={h.group} className="grid grid-cols-[9rem_1fr_3rem] items-center gap-3 max-sm:grid-cols-[1fr_auto]"><span>{h.group}</span><span className="max-sm:order-last max-sm:col-span-2"><span className="bg-chart-2 block h-2.5 min-w-1 rounded-r" style={{ width: `${(h.count / top) * 100}%` }} /></span><span className="text-right tabular-nums">{h.count.toLocaleString()}</span></li>
-                ))}</ul>
-                {s.watched_24h > 0 && <Muted>{s.watched_24h.toLocaleString()} {s.watched_24h === 1 ? "was" : "were"} let through because the firewall was only watching.</Muted>}
-              </>
-            ) : <Empty>{s.waf.mode === "off" ? "The firewall is off, so nothing is being filtered yet." : s.watched_24h > 0 ? `${s.watched_24h.toLocaleString()} suspicious ${s.watched_24h === 1 ? "request was" : "requests were"} let through while the firewall was watching.` : "Nothing matched the firewall in the last 24 hours."}</Empty>}
           </Section>
         </>
         <>
@@ -95,28 +105,6 @@ function Overview({ tenant }: PageProps) {
         </>
       </Cols>
     </Page>
-  );
-}
-
-type Hour = { start: string; total: number; blocked: number };
-const SERIES = { pass: { label: "Let through", color: "var(--chart-1)" }, blocked: { label: "Blocked", color: "var(--chart-2)" } } satisfies ChartConfig;
-const clock = (t: string | number) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-const compact = new Intl.NumberFormat("en", { notation: "compact" });
-/** One column per hour, blocked stacked on what was let through. Hover, tap or use the arrow keys to read a column. */
-function Traffic({ hours }: { hours: Hour[] }) {
-  const data = hours.map((h) => ({ start: h.start, pass: Math.max(0, h.total - h.blocked), blocked: h.blocked }));
-  return (
-    <ChartContainer config={SERIES} className="aspect-auto h-60 w-full tabular-nums" role="group" aria-label="Requests per hour">
-      <BarChart accessibilityLayer data={data} margin={{ left: 0, right: 0, top: 8 }} maxBarSize={24}>
-        <CartesianGrid vertical={false} />
-        <XAxis dataKey="start" tickFormatter={clock} tickLine={false} axisLine={false} tickMargin={8} minTickGap={40} />
-        <YAxis width={40} tickFormatter={(n) => compact.format(n)} tickLine={false} axisLine={false} allowDecimals={false} tickCount={4} />
-        <ChartTooltip content={<ChartTooltipContent labelFormatter={(_, p) => { const t = p?.[0]?.payload?.start; return t ? `${clock(t)} to ${clock(new Date(t).getTime() + 36e5)}` : ""; }} />} />
-        <ChartLegend content={<ChartLegendContent />} />
-        <Bar dataKey="pass" stackId="a" fill="var(--color-pass)" stroke="var(--card)" isAnimationActive={false} />
-        <Bar dataKey="blocked" stackId="a" fill="var(--color-blocked)" stroke="var(--card)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-      </BarChart>
-    </ChartContainer>
   );
 }
 
