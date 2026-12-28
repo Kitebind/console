@@ -67,7 +67,7 @@ function Templates({ tenant, canManage }: PageProps) {
                 ))}
               </ul>
               {shown < list.length && <Button variant="outline" className="justify-self-center" onClick={() => setShown(shown + PAGE)}>Show more ({list.length - shown} left)</Button>}
-              <Muted>Templates come from the open-source catalog at templates.dokploy.com. Set KITEBIND_TEMPLATES_URL to use your own copy.</Muted>
+              <Muted>Templates come from Kitebind's open-source catalog at github.com/Kitebind/templates. Set KITEBIND_TEMPLATES_URL to use your own copy.</Muted>
             </>
           )}
         </>
