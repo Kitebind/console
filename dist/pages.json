@@ -1,251 +1,251 @@
 {
   "admin": {
     "title": "Admin",
-    "js": "assets/admin-BNX2Qw9o.js",
+    "js": "assets/admin-D7AllQ7Y.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js"
+      "assets/shell-DM3g-Gll.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "agents": {
     "title": "Agents",
-    "js": "assets/agents-CKa3-WOU.js",
+    "js": "assets/agents-UBnCKo10.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js",
-      "assets/collapsible-CRQUGUzv.js"
+      "assets/shell-DM3g-Gll.js",
+      "assets/collapsible-3R6tfARm.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "apps": {
     "title": "Apps",
-    "js": "assets/apps-CCiuTCGF.js",
+    "js": "assets/apps-CBF3Xltz.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js",
-      "assets/docker-D-4zrT2N.js",
-      "assets/checkbox-BedSf9-v.js",
-      "assets/textarea-CnjuMSXW.js",
-      "assets/external-link-D9qZO6Xi.js"
+      "assets/shell-DM3g-Gll.js",
+      "assets/docker-BfmAY3rR.js",
+      "assets/checkbox-D16Cz0H5.js",
+      "assets/textarea-BtKoYdZh.js",
+      "assets/external-link-BZB7153T.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "bots": {
     "title": "Bot check",
-    "js": "assets/bots-BN2vbWgF.js",
+    "js": "assets/bots-DopLBlJ9.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js"
+      "assets/shell-DM3g-Gll.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "domains": {
     "title": "Domains",
-    "js": "assets/domains-DEOY5SI5.js",
+    "js": "assets/domains-DmA47YLe.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js",
-      "assets/checkbox-BedSf9-v.js",
-      "assets/textarea-CnjuMSXW.js"
+      "assets/shell-DM3g-Gll.js",
+      "assets/checkbox-D16Cz0H5.js",
+      "assets/textarea-BtKoYdZh.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "firewall": {
     "title": "Firewall",
-    "js": "assets/firewall-B6cRIaBa.js",
+    "js": "assets/firewall-C2p6l7F6.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js",
-      "assets/checkbox-BedSf9-v.js",
-      "assets/circle-cQ6mytJP.js"
+      "assets/shell-DM3g-Gll.js",
+      "assets/checkbox-D16Cz0H5.js",
+      "assets/circle-C4Jxqznv.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "forgot": {
     "title": "Reset your password",
-    "js": "assets/forgot-DZ8HvGlN.js",
+    "js": "assets/forgot-CNXw5T1N.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js",
-      "assets/Auth-CSZMN684.js"
+      "assets/shell-DM3g-Gll.js",
+      "assets/Auth-Do0XaPKX.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "invite": {
     "title": "Accept your invite",
-    "js": "assets/invite-CQk54xUX.js",
+    "js": "assets/invite-mZLVKXPl.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js",
-      "assets/Auth-CSZMN684.js"
+      "assets/shell-DM3g-Gll.js",
+      "assets/Auth-Do0XaPKX.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "login": {
     "title": "Sign in",
-    "js": "assets/login-Lh5GoONe.js",
+    "js": "assets/login-d_c7xeLL.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js",
-      "assets/Auth-CSZMN684.js"
+      "assets/shell-DM3g-Gll.js",
+      "assets/Auth-Do0XaPKX.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "magic-consume": {
     "title": "Signing you in",
-    "js": "assets/magic-consume-DdYlWUfc.js",
+    "js": "assets/magic-consume-Yql6x9Fl.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js",
-      "assets/Auth-CSZMN684.js"
+      "assets/shell-DM3g-Gll.js",
+      "assets/Auth-Do0XaPKX.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "magic": {
     "title": "Sign in by email",
-    "js": "assets/magic-C4WDlWo7.js",
+    "js": "assets/magic-CVU85h5i.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js",
-      "assets/Auth-CSZMN684.js"
+      "assets/shell-DM3g-Gll.js",
+      "assets/Auth-Do0XaPKX.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "not-found": {
     "title": "Page not found",
-    "js": "assets/not-found-DT55Cc73.js",
+    "js": "assets/not-found-5D-DZGbo.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js",
-      "assets/Auth-CSZMN684.js"
+      "assets/shell-DM3g-Gll.js",
+      "assets/Auth-Do0XaPKX.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "overview": {
     "title": "Overview",
-    "js": "assets/overview-DYrBWLIk.js",
+    "js": "assets/overview-BSfD5JpZ.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js",
-      "assets/circle-cQ6mytJP.js"
+      "assets/shell-DM3g-Gll.js",
+      "assets/circle-C4Jxqznv.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "reset": {
     "title": "Choose a new password",
-    "js": "assets/reset-DjfABCye.js",
+    "js": "assets/reset-HObvVwXS.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js",
-      "assets/Auth-CSZMN684.js"
+      "assets/shell-DM3g-Gll.js",
+      "assets/Auth-Do0XaPKX.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "rules": {
     "title": "Rules",
-    "js": "assets/rules-eCLvpnZZ.js",
+    "js": "assets/rules-ht454fSl.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js",
-      "assets/collapsible-CRQUGUzv.js"
+      "assets/shell-DM3g-Gll.js",
+      "assets/collapsible-3R6tfARm.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "servers": {
     "title": "Servers",
-    "js": "assets/servers-Ccn_L0VP.js",
+    "js": "assets/servers-D608wTQO.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js",
-      "assets/docker-D-4zrT2N.js",
-      "assets/checkbox-BedSf9-v.js",
-      "assets/textarea-CnjuMSXW.js"
+      "assets/shell-DM3g-Gll.js",
+      "assets/docker-BfmAY3rR.js",
+      "assets/checkbox-D16Cz0H5.js",
+      "assets/textarea-BtKoYdZh.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "setup": {
     "title": "Set up Kitebind",
-    "js": "assets/setup-CtCixwCg.js",
+    "js": "assets/setup-DROgrgbx.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js",
-      "assets/Auth-CSZMN684.js"
+      "assets/shell-DM3g-Gll.js",
+      "assets/Auth-Do0XaPKX.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "signup": {
     "title": "Create your account",
-    "js": "assets/signup-C2BmDtnY.js",
+    "js": "assets/signup-BRaak2HH.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js",
-      "assets/Auth-CSZMN684.js"
+      "assets/shell-DM3g-Gll.js",
+      "assets/Auth-Do0XaPKX.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "sites": {
     "title": "Sites",
-    "js": "assets/sites-KY2YJE87.js",
+    "js": "assets/sites-C4jXoGfR.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js"
+      "assets/shell-DM3g-Gll.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "team": {
     "title": "Team",
-    "js": "assets/team-viHTBVIg.js",
+    "js": "assets/team-CjL03119.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js",
-      "assets/collapsible-CRQUGUzv.js"
+      "assets/shell-DM3g-Gll.js",
+      "assets/collapsible-3R6tfARm.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "templates": {
     "title": "Templates",
-    "js": "assets/templates-Ceq5NB2L.js",
+    "js": "assets/templates-Cj1DWuuA.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js",
-      "assets/docker-D-4zrT2N.js",
-      "assets/checkbox-BedSf9-v.js",
-      "assets/textarea-CnjuMSXW.js",
-      "assets/external-link-D9qZO6Xi.js"
+      "assets/shell-DM3g-Gll.js",
+      "assets/docker-BfmAY3rR.js",
+      "assets/checkbox-D16Cz0H5.js",
+      "assets/textarea-BtKoYdZh.js",
+      "assets/external-link-BZB7153T.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   },
   "verify": {
     "title": "Confirm your email",
-    "js": "assets/verify-pmfz2og-.js",
+    "js": "assets/verify-Ci7gUygf.js",
     "preload": [
-      "assets/shell-DcA4GbRb.js",
-      "assets/Auth-CSZMN684.js"
+      "assets/shell-DM3g-Gll.js",
+      "assets/Auth-Do0XaPKX.js"
     ],
     "css": [
-      "assets/shell-QubXd-h5.css"
+      "assets/shell-BcJnrSLL.css"
     ]
   }
 }
