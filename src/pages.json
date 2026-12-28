@@ -1,0 +1,21 @@
+{
+  "admin": "Admin",
+  "agents": "Agents",
+  "bots": "Bot check",
+  "domains": "Domains",
+  "firewall": "Firewall",
+  "forgot": "Reset your password",
+  "invite": "Accept your invite",
+  "login": "Sign in",
+  "magic": "Sign in by email",
+  "magic-consume": "Signing you in",
+  "not-found": "Page not found",
+  "overview": "Overview",
+  "reset": "Choose a new password",
+  "rules": "Rules",
+  "setup": "Set up Kitebind",
+  "signup": "Create your account",
+  "sites": "Sites",
+  "team": "Team",
+  "verify": "Confirm your email"
+}
