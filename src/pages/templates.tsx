@@ -74,7 +74,7 @@ function Templates({ tenant, canManage }: PageProps) {
       ))}
       {mode === "compose" && canManage && <OwnCompose onNext={(compose, config) => setDeploy({ title: "Your compose file", source: { compose, config } })} />}
       {mode === "import" && canManage && <Import onNext={(s) => setDeploy({ title: "Imported template", source: { import: s } })} />}
-      {deploy && servers && <Deploy tenantId={tenant.id} title={deploy.title} source={deploy.source} servers={servers} onClose={() => setDeploy(null)} />}
+      {deploy && <Deploy tenantId={tenant.id} title={deploy.title} source={deploy.source} servers={servers} onClose={() => setDeploy(null)} />}
     </Page>
   );
 }
@@ -111,13 +111,23 @@ function Import({ onNext }: { onNext: (s: string) => void }) {
 }
 
 /** Choose a server, review what the template generates (domains, passwords, files), deploy. */
-function Deploy({ tenantId, title, source, servers, onClose }: { tenantId: string; title: string; source: Source; servers: Server[]; onClose: () => void }) {
-  const usable = servers.filter((s) => s.machine);
-  const [server, setServer] = useState(usable.find(online)?.id || usable[0]?.id || "");
+function Deploy({ tenantId, title, source, servers, onClose }: { tenantId: string; title: string; source: Source; servers: Server[] | null; onClose: () => void }) {
+  const usable = (servers || []).filter((s) => s.machine);
+  // Remember the last server picked here, but prefer one that is online now.
+  const pickBest = (list: Server[]) => {
+    const saved = localStorage.getItem(`kb-deploy-server:${tenantId}`);
+    return (saved && list.find((s) => s.id === saved && online(s))?.id) || list.find(online)?.id || list[0]?.id || "";
+  };
+  const [server, setServer] = useState(() => pickBest(usable));
   const [p, setP] = useState<Prepared | null>(null);
   const [m, setM] = useState<Note>(null);
   const [busy, setBusy] = useState(false);
   const [more, setMore] = useState(false);
+  useEffect(() => { if (!server && usable.length) setServer(pickBest(usable)); }, [servers]);
+  function choose(id: string) {
+    setServer(id);
+    try { localStorage.setItem(`kb-deploy-server:${tenantId}`, id); } catch {}
+  }
   useEffect(() => {
     if (!server) return;
     setP(null); setM(null);
@@ -131,6 +141,9 @@ function Deploy({ tenantId, title, source, servers, onClose }: { tenantId: strin
     if (!r.ok) return setM({ text: errorOf(r), ok: false });
     go(`/app/apps?app=${r.app.id}`);
   }
+  if (!servers) {
+    return <Side title={`Deploy ${title}`} onClose={onClose}><Loading /></Side>;
+  }
   if (!usable.length) {
     return (
       <Side title={`Deploy ${title}`} onClose={onClose}>
@@ -139,9 +152,15 @@ function Deploy({ tenantId, title, source, servers, onClose }: { tenantId: strin
       </Side>
     );
   }
+  const selected = usable.find((s) => s.id === server);
+  const many = usable.length > 1;
+  const label = (s: Server) => [serverName(s), s.machine?.ip, online(s) ? "online" : "offline", s.apps ? `${s.apps} ${s.apps === 1 ? "app" : "apps"}` : null].filter(Boolean).join(" · ");
   return (
     <Side title={`Deploy ${title}`} lead="Passwords and keys below were generated for this app. Change anything before you deploy." wide onClose={onClose}>
-      <Field label="Server"><Pick value={server} onChange={setServer} options={usable.map((s) => [s.id, `${serverName(s)}${online(s) ? "" : " (offline)"}`])} /></Field>
+      <Field label={many ? "Deploy to" : "Server"} hint={many ? "Pick which server runs this app — its agent starts it within seconds." : undefined}>
+        <Pick value={server} onChange={choose} options={usable.map((s) => [s.id, label(s)])} />
+      </Field>
+      {selected && !online(selected) && <Muted>{serverName(selected)} hasn't reported recently. The app is deployed once its agent comes back online.</Muted>}
       <Msg m={m} />
       {!p ? (!m && <Loading />) : (
         <Form onSubmit={deploy}>
