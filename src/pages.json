@@ -1,6 +1,7 @@
 {
   "admin": "Admin",
   "agents": "Agents",
+  "apps": "Apps",
   "bots": "Bot check",
   "domains": "Domains",
   "firewall": "Firewall",
@@ -13,9 +14,11 @@
   "overview": "Overview",
   "reset": "Choose a new password",
   "rules": "Rules",
+  "servers": "Servers",
   "setup": "Set up Kitebind",
   "signup": "Create your account",
   "sites": "Sites",
   "team": "Team",
+  "templates": "Templates",
   "verify": "Confirm your email"
 }

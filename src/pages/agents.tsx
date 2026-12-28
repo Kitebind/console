@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { api, errorOf, Me, Tenant } from "../api";
 import { consolePage, PageProps, viewOnly } from "../shell";
@@ -36,7 +37,7 @@ function Agents({ tenant, canManage, me }: PageProps) {
     setM(r.ok ? { text: `Revoked “${k.name}”.`, ok: true } : { text: errorOf(r), ok: false }); load();
   }
   return (
-    <Page title="Agents" note={m} lead={<>The servers that check your traffic. Each one signs in with a key from this workspace.{viewOnly(canManage)}</>}
+    <Page title="Agents" note={m} lead={<>Each server runs a kite agent, which signs in with a key from this workspace. Its machine and containers are under <a className="underline underline-offset-4" href="/app/servers">Servers</a>.{viewOnly(canManage)}</>}
       action={<><Button variant="outline" onClick={() => setInstall(true)}>Install an agent</Button>{canManage && <Button onClick={() => { setAddErr(null); setAdding(true); }}>Create key</Button>}</>}>
       {agents && keys && (
         <>
@@ -61,7 +62,7 @@ function Agents({ tenant, canManage, me }: PageProps) {
         <Side title="Save your agent key" lead="It won't be shown again. Anyone who has it can read this workspace's rules." wide onClose={() => setSecret("")}>
           <Code label="Agent key">{secret}</Code>
           <Muted>On a server that already runs kite, run this, paste the key, press Enter and then Ctrl+D. A new server needs <Button variant="link" className="h-auto p-0" onClick={() => { setSecret(""); setInstall(true); }}>the full install</Button>, so copy the key first.</Muted>
-          <Code label="Add it to a server">{`sudo kite init --agent-key-file /dev/stdin\nsudo systemctl restart kite-serve`}</Code>
+          <Code label="Add it to a server">{`sudo kite init --agent-key-file /dev/stdin\nsudo systemctl restart kite-manager kite-serve`}</Code>
         </Side>
       )}
     </Page>
@@ -70,18 +71,26 @@ function Agents({ tenant, canManage, me }: PageProps) {
 
 function Install({ tenant, me, onClose }: { tenant: Tenant; me: Me; onClose: () => void }) {
   return (
-    <Side title="Install an agent" lead="You need an agent key from this page. Create one first." wide onClose={onClose}>
-      <Muted>Build <code>kite</code> on your server and pin this control plane's signing key. The last command waits for your agent key: paste it, press Enter and then Ctrl+D.</Muted>
-      <Code label="1. Build and connect">{`git clone https://github.com/Kitebind/agent && cd agent && cargo build --release
+    <Side title="Install an agent" lead="The agent runs and manages Docker on the server, and protects its sites." wide onClose={onClose}>
+      <Muted>On a Linux server, as root. The installer sets up Docker if needed, installs kite, signs in with your account, creates the server's key and starts the services.</Muted>
+      <Code label="Install">{`curl -fsSLo kitebind-install https://github.com/Kitebind/installer/releases/latest/download/kitebind-install-$(uname -m)-linux
+chmod +x kitebind-install
+sudo ./kitebind-install agent --url ${window.location.origin} --email ${me.user.email}`}</Code>
+      <Muted>The server shows up under Servers within seconds, with every container on it. Deploy apps to it from Templates.</Muted>
+      <Collapsible className="grid gap-3 text-sm">
+        <CollapsibleTrigger asChild><Button variant="link" className="text-muted-foreground h-auto justify-self-start p-0 font-normal">Install by hand instead</Button></CollapsibleTrigger>
+        <CollapsibleContent className="grid gap-4">
+          <Muted>Build <code>kite</code>, pin this console's signing key, and paste an agent key from this page when the last command waits (Enter, then Ctrl+D).</Muted>
+          <Code label="1. Build and connect">{`git clone https://github.com/Kitebind/agent && cd agent && cargo build --release
 sudo install -m 0755 target/release/kite /usr/local/bin/kite
 cat > kitebind.pem <<'PEM'
 ${(me.bundle_public_key || "").trim()}
 PEM
 sudo kite init --url ${window.location.origin} --pubkey-file kitebind.pem --tenant ${tenant.slug} --agent-key-file /dev/stdin`}</Code>
-      <Muted>Then start it. This sets up the services, puts the check in front of your site and reloads Caddy.</Muted>
-      <Code label="2. Start">{`sudo kite setup --tenant ${tenant.slug} --site example.com --upstream 127.0.0.1:3000`}</Code>
-      <Muted>It writes a snippet to /etc/kitebind/agent/ and imports it from your Caddyfile. Undo it with <code>kite disable --site example.com</code>. Without Caddy, point nginx <code>auth_request</code> at 127.0.0.1:9320.</Muted>
-      <Muted>After that, changes you save here reach the agent in about 5 seconds.</Muted>
+          <Code label="2. Start the services">{`sudo kite setup --tenant ${tenant.slug}`}</Code>
+          <Muted>To also put the firewall in front of a site served by Caddy, add <code>--site example.com --upstream 127.0.0.1:3000</code>.</Muted>
+        </CollapsibleContent>
+      </Collapsible>
     </Side>
   );
 }

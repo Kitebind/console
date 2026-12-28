@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { BotIcon, CheckIcon, ChevronsUpDownIcon, CloudIcon, GlobeIcon, KeyRoundIcon, LayoutDashboardIcon, ListChecksIcon, LogOutIcon, LucideIcon, ServerIcon, ShieldCheckIcon, UserCogIcon, UsersIcon } from "lucide-react";
+import { BotIcon, BoxesIcon, CheckIcon, LayoutTemplateIcon, RadioTowerIcon, ChevronsUpDownIcon, CloudIcon, GlobeIcon, KeyRoundIcon, LayoutDashboardIcon, ListChecksIcon, LogOutIcon, LucideIcon, ServerIcon, ShieldCheckIcon, UserCogIcon, UsersIcon } from "lucide-react";
 import "./index.css";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
@@ -18,8 +18,9 @@ import { Field, Form, Msg, Note, Page } from "./ui";
 export type PageProps = { tenant: Tenant; canManage: boolean; me: Me };
 const NAV: [string, [string, string, LucideIcon][]][] = [
   ["", [["overview", "Overview", LayoutDashboardIcon]]],
+  ["Docker", [["apps", "Apps", BoxesIcon], ["servers", "Servers", ServerIcon], ["templates", "Templates", LayoutTemplateIcon]]],
   ["Protection", [["firewall", "Firewall", ShieldCheckIcon], ["rules", "Rules", ListChecksIcon], ["bots", "Bot check", BotIcon]]],
-  ["Traffic", [["sites", "Sites", GlobeIcon], ["agents", "Agents", ServerIcon], ["domains", "Domains", CloudIcon]]],
+  ["Traffic", [["sites", "Sites", GlobeIcon], ["agents", "Agents", RadioTowerIcon], ["domains", "Domains", CloudIcon]]],
   ["Workspace", [["team", "Team", UsersIcon], ["admin", "Admin", UserCogIcon]]],
 ];
 const REMEMBER = "kb_workspace";
