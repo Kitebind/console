@@ -70,12 +70,27 @@ function Agents({ tenant, canManage, me }: PageProps) {
 }
 
 function Install({ tenant, me, onClose }: { tenant: Tenant; me: Me; onClose: () => void }) {
+  const [secret, setSecret] = useState("");
+  const [err, setErr] = useState<Note>(null);
+  const [busy, setBusy] = useState(true);
+  const fresh = useCallback(async () => {
+    setBusy(true); setErr(null);
+    const r = await api("POST", `/api/v1/tenants/${tenant.id}/agent-enroll`, {});
+    setBusy(false);
+    if (!r.ok) { setSecret(""); return setErr({ text: errorOf(r), ok: false }); }
+    setSecret(r.secret);
+  }, [tenant.id]);
+  useEffect(() => { fresh(); }, [fresh]);
   return (
     <Side title="Install an agent" lead="The agent runs and manages Docker on the server, and protects its sites." wide onClose={onClose}>
-      <Muted>On a Linux server, as root. The installer sets up Docker if needed, installs kite, signs in with your account, creates the server's key and starts the services.</Muted>
-      <Code label="Install">{`curl -fsSLo kitebind-install https://github.com/Kitebind/installer/releases/latest/download/kitebind-install-$(uname -m)-linux
+      <Muted>On a Linux server, as root. The installer sets up Docker if needed, installs kite, trades the one-time secret below for a key in this workspace and starts the services. No password is typed on the server.</Muted>
+      <Msg m={err} />
+      {!err && (secret
+        ? <Code label="Install">{`curl -fsSLo kitebind-install https://github.com/Kitebind/installer/releases/latest/download/kitebind-install-$(uname -m)-linux
 chmod +x kitebind-install
-sudo ./kitebind-install agent --url ${window.location.origin} --email ${me.user.email}`}</Code>
+sudo ./kitebind-install agent --url ${window.location.origin} --secret ${secret}`}</Code>
+        : <Muted>{busy ? "Making a one-time install secret…" : "No install secret yet."}</Muted>)}
+      {!err && <Muted>The secret is single-use, works only for this workspace and expires in 60 minutes.{secret && <> <Button variant="link" className="h-auto p-0" onClick={fresh} disabled={busy}>Make a new secret</Button></>}</Muted>}
       <Muted>The server shows up under Servers within seconds, with every container on it. Deploy apps to it from Templates.</Muted>
       <Collapsible className="grid gap-3 text-sm">
         <CollapsibleTrigger asChild><Button variant="link" className="text-muted-foreground h-auto justify-self-start p-0 font-normal">Install by hand instead</Button></CollapsibleTrigger>

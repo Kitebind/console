@@ -11,7 +11,7 @@
   },
   "agents": {
     "title": "Agents",
-    "js": "assets/agents-UBnCKo10.js",
+    "js": "assets/agents-CzJjJdPt.js",
     "preload": [
       "assets/shell-DM3g-Gll.js",
       "assets/collapsible-3R6tfARm.js"
