@@ -22,10 +22,10 @@
   },
   "apps": {
     "title": "Apps",
-    "js": "assets/apps-SVQScNUy.js",
+    "js": "assets/apps-D_Kfrb1r.js",
     "preload": [
       "assets/shell-Bw0SbpLF.js",
-      "assets/docker-1cPMr1iX.js",
+      "assets/docker-BQP_AhSp.js",
       "assets/checkbox-D5YBPuwj.js",
       "assets/radio-group-pomVCfRH.js",
       "assets/textarea-BPAkMRTE.js",
@@ -137,10 +137,10 @@
   },
   "overview": {
     "title": "Overview",
-    "js": "assets/overview-CRHhdI7j.js",
+    "js": "assets/overview-BIeqpzmQ.js",
     "preload": [
       "assets/shell-Bw0SbpLF.js",
-      "assets/docker-1cPMr1iX.js",
+      "assets/docker-BQP_AhSp.js",
       "assets/checkbox-D5YBPuwj.js",
       "assets/radio-group-pomVCfRH.js",
       "assets/textarea-BPAkMRTE.js"
@@ -173,10 +173,10 @@
   },
   "servers": {
     "title": "Servers",
-    "js": "assets/servers-Aq7w3qov.js",
+    "js": "assets/servers-Cs9Vzvis.js",
     "preload": [
       "assets/shell-Bw0SbpLF.js",
-      "assets/docker-1cPMr1iX.js",
+      "assets/docker-BQP_AhSp.js",
       "assets/checkbox-D5YBPuwj.js",
       "assets/radio-group-pomVCfRH.js",
       "assets/textarea-BPAkMRTE.js"
@@ -230,10 +230,10 @@
   },
   "templates": {
     "title": "Templates",
-    "js": "assets/templates-BjTEtDZd.js",
+    "js": "assets/templates-B6W_t6V8.js",
     "preload": [
       "assets/shell-Bw0SbpLF.js",
-      "assets/docker-1cPMr1iX.js",
+      "assets/docker-BQP_AhSp.js",
       "assets/checkbox-D5YBPuwj.js",
       "assets/radio-group-pomVCfRH.js",
       "assets/textarea-BPAkMRTE.js",

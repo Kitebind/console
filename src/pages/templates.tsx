@@ -3,7 +3,7 @@ import { BoxIcon, ExternalLinkIcon, SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api, errorOf, go } from "../api";
-import { CodeArea, Domain, DomainsEditor, hasYouki, Mount, online, Runtime, RuntimeChoice, Server, serverName, Tabs, useServers } from "../docker";
+import { CodeArea, Domain, DomainsEditor, hasDrift, Mount, online, Runtime, RuntimeChoice, Server, serverName, Tabs, useServers } from "../docker";
 import { consolePage, Loading, PageProps } from "../shell";
 import { Empty, Field, Form, Msg, Muted, Note, Page, Pick, Side } from "../ui";
 
@@ -137,7 +137,7 @@ function Deploy({ tenantId, title, source, servers, onClose }: { tenantId: strin
   async function deploy(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    const r = await api("POST", `/api/v1/tenants/${tenantId}/apps`, { server, name: p!.name, compose: p!.compose, env: p!.env, mounts: p!.mounts, domains: p!.domains, source: p!.source, runtime: hasYouki(usable.find((s) => s.id === server)) ? runtime : "default" });
+    const r = await api("POST", `/api/v1/tenants/${tenantId}/apps`, { server, name: p!.name, compose: p!.compose, env: p!.env, mounts: p!.mounts, domains: p!.domains, source: p!.source, runtime: hasDrift(usable.find((s) => s.id === server)) ? runtime : "default" });
     setBusy(false);
     if (!r.ok) return setM({ text: errorOf(r), ok: false });
     go(`/app/apps?app=${r.app.id}`);
@@ -172,7 +172,7 @@ function Deploy({ tenantId, title, source, servers, onClose }: { tenantId: strin
             <Muted className="text-[13px]">The generated sslip.io name points at the server's IP and works right away over HTTP. Use your own domain for HTTPS: point its DNS at the server first.</Muted>
           </div>
           <Field label="Environment" hint="KEY=value per line, written to the .env file next to the compose file."><CodeArea rows={Math.min(14, Math.max(4, p.env.split("\n").length + 1))} value={p.env} onChange={(e) => setP({ ...p, env: e.target.value })} /></Field>
-          {hasYouki(selected) && (
+          {hasDrift(selected) && (
             <div className="grid gap-2">
               <h3 className="text-sm font-medium">Container runtime</h3>
               <RuntimeChoice value={runtime} onChange={setRuntime} server={selected} id="deploy-runtime" />

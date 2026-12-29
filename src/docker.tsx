@@ -19,20 +19,20 @@ export type Domain = { host: string; path: string; serviceName: string; port: nu
 export type Mount = { filePath: string; content: string };
 export type AppStatus = { state: string; generation: number | null; message: string; at: string; services: { service: string; state: string; health: string; container: string }[] } | null;
 export type App = { id: string; name: string; slug: string; server_id: string; source: { kind: string; id?: string; version?: string }; desired: string; generation: number; status: AppStatus; created_by: string; created_at: string; updated_at: string; domains: Domain[]; runtime: Runtime; compose?: string; env?: string; mounts?: Mount[] };
-export type Runtime = "default" | "youki";
+export type Runtime = "default" | "drift";
 
-/** Whether the server's Docker can run containers on youki (kitebind-install youki adds it). */
-export const hasYouki = (s?: Server) => !!s?.machine?.runtimes?.includes("youki");
-const ADD_YOUKI = `curl -fsSLo kitebind-install https://github.com/Kitebind/installer/releases/latest/download/kitebind-install-$(uname -m)-linux
+/** Whether the server's Docker can run containers on Drift (kitebind-install drift adds it). */
+export const hasDrift = (s?: Server) => !!s?.machine?.runtimes?.includes("drift");
+const ADD_DRIFT = `curl -fsSLo kitebind-install https://github.com/Kitebind/installer/releases/latest/download/kitebind-install-$(uname -m)-linux
 chmod +x kitebind-install
-sudo ./kitebind-install youki`;
+sudo ./kitebind-install drift`;
 
-/** Docker's default runtime or youki, for every container of one app. youki is offered once the server has it. */
+/** Docker's default runtime or Drift, for every container of one app. Drift is offered once the server has it. */
 export function RuntimeChoice({ value, onChange, server, id = "runtime" }: { value: Runtime; onChange: (v: Runtime) => void; server?: Server; id?: string }) {
-  const youki = hasYouki(server);
+  const drift = hasDrift(server);
   const options: [Runtime, string, string, boolean][] = [
     ["default", "Docker's default (runc)", "Works with every image and compose setting. The safe choice.", true],
-    ["youki", "youki", "Written in Rust: starts containers faster and uses a little less memory. A few setups may not work on it yet.", youki || value === "youki"],
+    ["drift", "Drift", "Kitebind's runtime in Rust, based on youki: starts containers faster and uses a little less memory. A few setups may not work on it yet.", drift || value === "drift"],
   ];
   return (
     <div className="grid gap-3">
@@ -43,10 +43,10 @@ export function RuntimeChoice({ value, onChange, server, id = "runtime" }: { val
           </Label>
         ))}
       </RadioGroup>
-      {!youki && server && (
+      {!drift && server && (
         <div className="grid gap-2">
-          <p className="text-muted-foreground text-sm">{value === "youki" ? `${serverName(server)} doesn't have youki any more, so this app can't start there until it's added back.` : `${serverName(server)} doesn't have youki yet.`} Add it by running this on the server, then come back here:</p>
-          <Code label="On the server">{ADD_YOUKI}</Code>
+          <p className="text-muted-foreground text-sm">{value === "drift" ? `${serverName(server)} doesn't have Drift, so this app can't start there until it's added.` : `${serverName(server)} doesn't have Drift yet.`} Add it by running this on the server, then come back here:</p>
+          <Code label="On the server">{ADD_DRIFT}</Code>
         </div>
       )}
     </div>

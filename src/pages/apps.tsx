@@ -118,7 +118,7 @@ function AppPanel({ id, servers, canManage, onClose, onChange, onLogs }: { id: s
           <Table cols={["Service", "Container", "State"]} empty={a.status ? "No containers yet." : "The server has not reported on this app yet."}
             rows={(a.status?.services || []).map((s) => ({ key: s.container, cells: [<b className="font-medium">{s.service}</b>, <span className="font-mono text-xs">{s.container}</span>, <State tone={s.state === "running" ? (s.health === "unhealthy" ? "stop" : "go") : "stop"}>{s.state}{s.health ? `, ${s.health}` : ""}</State>] }))} />
           {a.status?.message && <div className="grid gap-2"><h3 className="text-sm font-medium">{a.status.state === "failed" ? "What went wrong" : "Last deploy"}</h3><pre tabIndex={0} className="bg-muted/50 max-h-64 overflow-auto rounded-lg border p-3 font-mono text-[12px] whitespace-pre-wrap">{a.status.message}</pre></div>}
-          <Muted>Change {a.generation} · updated {ago(a.updated_at)} · {a.runtime === "youki" ? "runs on youki" : "Docker's default runtime"} · files in /var/lib/kitebind/apps/{a.slug} on the server</Muted>
+          <Muted>Change {a.generation} · updated {ago(a.updated_at)} · {a.runtime === "drift" ? "runs on Drift" : "Docker's default runtime"} · files in /var/lib/kitebind/apps/{a.slug} on the server</Muted>
         </div>
       )}
       {tab === "domains" && (canManage
