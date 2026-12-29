@@ -3,7 +3,7 @@ import { BoxesIcon, ExternalLinkIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api, errorOf } from "../api";
-import { App, appState, CodeArea, DomainsEditor, Logs, Mount, runAction, Server, serverName, Tabs, url, useServers } from "../docker";
+import { App, appState, CodeArea, DomainsEditor, Logs, Mount, runAction, Runtime, RuntimeChoice, Server, serverName, Tabs, url, useServers } from "../docker";
 import { consolePage, Loading, PageProps, viewOnly } from "../shell";
 import { Actions, ago, ask, Empty, Field, Msg, Muted, Note, Page, Section, Side, State, Table } from "../ui";
 
@@ -75,15 +75,15 @@ function Apps({ tenant, canManage }: PageProps) {
 
 function AppPanel({ id, servers, canManage, onClose, onChange, onLogs }: { id: string; servers: Server[]; canManage: boolean; onClose: () => void; onChange: () => void; onLogs: (a: App) => void }) {
   const [a, setA] = useState<App | null>(null);
-  const [tab, setTab] = useState<"status" | "domains" | "env" | "compose" | "files">("status");
-  const [draft, setDraft] = useState<{ name: string; compose: string; env: string; domains: App["domains"]; mounts: Mount[] } | null>(null);
+  const [tab, setTab] = useState<"status" | "domains" | "env" | "compose" | "files" | "runtime">("status");
+  const [draft, setDraft] = useState<{ name: string; compose: string; env: string; domains: App["domains"]; mounts: Mount[]; runtime: Runtime } | null>(null);
   const [m, setM] = useState<Note>(null);
   const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
     const r = await api("GET", `/api/v1/apps/${id}`);
     if (!r.ok) return setM({ text: errorOf(r), ok: false });
     setA(r.app);
-    setDraft((d) => d || { name: r.app.name, compose: r.app.compose || "", env: r.app.env || "", domains: r.app.domains, mounts: r.app.mounts || [] });
+    setDraft((d) => d || { name: r.app.name, compose: r.app.compose || "", env: r.app.env || "", domains: r.app.domains, mounts: r.app.mounts || [], runtime: r.app.runtime || "default" });
   }, [id]);
   useEffect(() => { load(); const t = setInterval(load, 5000); return () => clearInterval(t); }, [load]);
   if (!a || !draft) return <Side title="App" onClose={onClose}>{m ? <Msg m={m} /> : <Loading />}</Side>;
@@ -112,13 +112,13 @@ function AppPanel({ id, servers, canManage, onClose, onChange, onLogs }: { id: s
         {canManage && <div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={() => onLogs(a)}>Logs</Button><Button variant="outline" size="sm" onClick={async () => { setM({ text: "Pulling images and redeploying…", ok: true }); const r = await runAction(`/api/v1/apps/${a.id}/redeploy`, {}); setM(r.ok ? { text: "Redeployed.", ok: true } : { text: r.output.split("\n").slice(-3).join(" "), ok: false }); load(); }}>Pull and redeploy</Button></div>}
       </div>
       <Msg m={m} />
-      <Tabs label="App" value={tab} onChange={setTab} items={canManage ? [["status", "Status"], ["domains", "Domains"], ["env", "Environment"], ["compose", "Compose"], ["files", `Files${draft.mounts.length ? ` (${draft.mounts.length})` : ""}`]] : [["status", "Status"], ["domains", "Domains"]]} />
+      <Tabs label="App" value={tab} onChange={setTab} items={canManage ? [["status", "Status"], ["domains", "Domains"], ["env", "Environment"], ["compose", "Compose"], ["files", `Files${draft.mounts.length ? ` (${draft.mounts.length})` : ""}`], ["runtime", "Runtime"]] : [["status", "Status"], ["domains", "Domains"]]} />
       {tab === "status" && (
         <div className="grid gap-4">
           <Table cols={["Service", "Container", "State"]} empty={a.status ? "No containers yet." : "The server has not reported on this app yet."}
             rows={(a.status?.services || []).map((s) => ({ key: s.container, cells: [<b className="font-medium">{s.service}</b>, <span className="font-mono text-xs">{s.container}</span>, <State tone={s.state === "running" ? (s.health === "unhealthy" ? "stop" : "go") : "stop"}>{s.state}{s.health ? `, ${s.health}` : ""}</State>] }))} />
           {a.status?.message && <div className="grid gap-2"><h3 className="text-sm font-medium">{a.status.state === "failed" ? "What went wrong" : "Last deploy"}</h3><pre tabIndex={0} className="bg-muted/50 max-h-64 overflow-auto rounded-lg border p-3 font-mono text-[12px] whitespace-pre-wrap">{a.status.message}</pre></div>}
-          <Muted>Change {a.generation} · updated {ago(a.updated_at)} · files in /var/lib/kitebind/apps/{a.slug} on the server</Muted>
+          <Muted>Change {a.generation} · updated {ago(a.updated_at)} · {a.runtime === "youki" ? "runs on youki" : "Docker's default runtime"} · files in /var/lib/kitebind/apps/{a.slug} on the server</Muted>
         </div>
       )}
       {tab === "domains" && (canManage
@@ -126,6 +126,12 @@ function AppPanel({ id, servers, canManage, onClose, onChange, onLogs }: { id: s
         : a.domains.length ? <ul className="grid gap-1">{a.domains.map((d) => <li key={d.host + d.path}><a className="hover:underline" href={url(d)} target="_blank" rel="noreferrer">{url(d)}</a> → {d.serviceName}:{d.port}</li>)}</ul> : <Empty>No domains.</Empty>)}
       {tab === "env" && <Field label="Environment" hint="KEY=value, one per line. Written to code/.env next to the compose file, so ${KEY} works in it."><CodeArea rows={14} value={draft.env} onChange={(e) => setDraft({ ...draft, env: e.target.value })} /></Field>}
       {tab === "compose" && <><Field label="Name"><Input value={draft.name} maxLength={80} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></Field><Field label="docker-compose.yml" hint="Files from the Files tab are in ../files/ relative to this file."><CodeArea rows={22} value={draft.compose} onChange={(e) => setDraft({ ...draft, compose: e.target.value })} /></Field></>}
+      {tab === "runtime" && (
+        <div className="grid gap-3">
+          <p className="text-muted-foreground text-sm">The container runtime starts and runs this app's containers. Changing it recreates them; volumes and data stay.</p>
+          <RuntimeChoice value={draft.runtime} onChange={(runtime) => setDraft({ ...draft, runtime })} server={server} />
+        </div>
+      )}
       {tab === "files" && (
         <div className="grid gap-3">
           {draft.mounts.length === 0 && <Empty>No files. Templates use these for config files the compose file mounts from ../files/.</Empty>}

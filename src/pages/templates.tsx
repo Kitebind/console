@@ -3,7 +3,7 @@ import { BoxIcon, ExternalLinkIcon, SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api, errorOf, go } from "../api";
-import { CodeArea, Domain, DomainsEditor, Mount, online, Server, serverName, Tabs, useServers } from "../docker";
+import { CodeArea, Domain, DomainsEditor, hasYouki, Mount, online, Runtime, RuntimeChoice, Server, serverName, Tabs, useServers } from "../docker";
 import { consolePage, Loading, PageProps } from "../shell";
 import { Empty, Field, Form, Msg, Muted, Note, Page, Pick, Side } from "../ui";
 
@@ -123,6 +123,7 @@ function Deploy({ tenantId, title, source, servers, onClose }: { tenantId: strin
   const [m, setM] = useState<Note>(null);
   const [busy, setBusy] = useState(false);
   const [more, setMore] = useState(false);
+  const [runtime, setRuntime] = useState<Runtime>("default");
   useEffect(() => { if (!server && usable.length) setServer(pickBest(usable)); }, [servers]);
   function choose(id: string) {
     setServer(id);
@@ -136,7 +137,7 @@ function Deploy({ tenantId, title, source, servers, onClose }: { tenantId: strin
   async function deploy(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    const r = await api("POST", `/api/v1/tenants/${tenantId}/apps`, { server, name: p!.name, compose: p!.compose, env: p!.env, mounts: p!.mounts, domains: p!.domains, source: p!.source });
+    const r = await api("POST", `/api/v1/tenants/${tenantId}/apps`, { server, name: p!.name, compose: p!.compose, env: p!.env, mounts: p!.mounts, domains: p!.domains, source: p!.source, runtime: hasYouki(usable.find((s) => s.id === server)) ? runtime : "default" });
     setBusy(false);
     if (!r.ok) return setM({ text: errorOf(r), ok: false });
     go(`/app/apps?app=${r.app.id}`);
@@ -171,6 +172,12 @@ function Deploy({ tenantId, title, source, servers, onClose }: { tenantId: strin
             <Muted className="text-[13px]">The generated sslip.io name points at the server's IP and works right away over HTTP. Use your own domain for HTTPS: point its DNS at the server first.</Muted>
           </div>
           <Field label="Environment" hint="KEY=value per line, written to the .env file next to the compose file."><CodeArea rows={Math.min(14, Math.max(4, p.env.split("\n").length + 1))} value={p.env} onChange={(e) => setP({ ...p, env: e.target.value })} /></Field>
+          {hasYouki(selected) && (
+            <div className="grid gap-2">
+              <h3 className="text-sm font-medium">Container runtime</h3>
+              <RuntimeChoice value={runtime} onChange={setRuntime} server={selected} id="deploy-runtime" />
+            </div>
+          )}
           <Button type="button" variant="link" className="text-muted-foreground hover:text-foreground h-auto justify-self-start p-0 font-normal" onClick={() => setMore(!more)} aria-expanded={more}>{more ? "Hide" : "Show"} the compose file{p.mounts.length ? ` and ${p.mounts.length} ${p.mounts.length === 1 ? "file" : "files"}` : ""}</Button>
           {more && (
             <>

@@ -57,7 +57,7 @@ function ServerCard({ s, canManage, filter, onAct, onLogs }: { s: Server; canMan
           <span className="bg-muted flex size-10 shrink-0 items-center justify-center rounded-lg"><ServerIcon className="size-5" /></span>
           <div className="grid min-w-0">
             <h2 className="truncate font-semibold">{s.name}{mc?.hostname && mc.hostname !== s.name && <span className="text-muted-foreground font-normal"> · {mc.hostname}</span>}</h2>
-            <span className="text-muted-foreground truncate text-[13px]">{mc ? [mc.os, mc.ip, mc.docker && `Docker ${mc.docker}`, `kite ${mc.kite}`].filter(Boolean).join(" · ") : "Waiting for its first report"}</span>
+            <span className="text-muted-foreground truncate text-[13px]">{mc ? [mc.os, mc.ip, mc.docker && `Docker ${mc.docker}`, mc.runtimes?.includes("youki") && "youki", `kite ${mc.kite}`].filter(Boolean).join(" · ") : "Waiting for its first report"}</span>
           </div>
         </div>
         <div className="flex items-center gap-3"><State tone={up ? "go" : s.reported_at ? "stop" : ""}>{up ? "Online" : s.reported_at ? `Offline since ${ago(s.reported_at)}` : "Never reported"}</State></div>

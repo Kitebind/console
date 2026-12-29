@@ -5,19 +5,53 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { api, errorOf } from "./api";
-import { age, Msg, Note, Pick, Side, Tone } from "./ui";
+import { age, Code, Msg, Note, Pick, Side, Tone } from "./ui";
 
 /* Shared by the Apps, Servers and Templates pages: kite runs the containers, the console tells it what to do. */
 
 export type Container = { id: string; name: string; image: string; state: string; status: string; project: string; service: string; app: string; ports: string; created: string; cpu: number | null; memory_bytes: number | null };
-export type Machine = { hostname: string; os: string; arch: string; kernel: string; kite: string; docker: string | null; compose: string | null; cpus: number; memory_bytes: number; memory_used_bytes: number; disk_bytes: number | null; disk_used_bytes: number | null; load: number[]; uptime_s: number; ip: string; proxy: string; proxy_error: string | null; docker_error: string | null };
+export type Machine = { hostname: string; os: string; arch: string; kernel: string; kite: string; docker: string | null; compose: string | null; cpus: number; memory_bytes: number; memory_used_bytes: number; disk_bytes: number | null; disk_used_bytes: number | null; load: number[]; uptime_s: number; ip: string; proxy: string; proxy_error: string | null; docker_error: string | null; runtimes?: string[] | null; default_runtime?: string | null };
 export type Server = { id: string; name: string; hint: string; created_at: string; last_used_at: string | null; machine: Machine | null; containers: Container[] | null; reported_at: string | null; apps: number };
 export type Domain = { host: string; path: string; serviceName: string; port: number; https?: boolean; stripPath?: boolean; hostPort?: number };
 export type Mount = { filePath: string; content: string };
 export type AppStatus = { state: string; generation: number | null; message: string; at: string; services: { service: string; state: string; health: string; container: string }[] } | null;
-export type App = { id: string; name: string; slug: string; server_id: string; source: { kind: string; id?: string; version?: string }; desired: string; generation: number; status: AppStatus; created_by: string; created_at: string; updated_at: string; domains: Domain[]; compose?: string; env?: string; mounts?: Mount[] };
+export type App = { id: string; name: string; slug: string; server_id: string; source: { kind: string; id?: string; version?: string }; desired: string; generation: number; status: AppStatus; created_by: string; created_at: string; updated_at: string; domains: Domain[]; runtime: Runtime; compose?: string; env?: string; mounts?: Mount[] };
+export type Runtime = "default" | "youki";
+
+/** Whether the server's Docker can run containers on youki (kitebind-install youki adds it). */
+export const hasYouki = (s?: Server) => !!s?.machine?.runtimes?.includes("youki");
+const ADD_YOUKI = `curl -fsSLo kitebind-install https://github.com/Kitebind/installer/releases/latest/download/kitebind-install-$(uname -m)-linux
+chmod +x kitebind-install
+sudo ./kitebind-install youki`;
+
+/** Docker's default runtime or youki, for every container of one app. youki is offered once the server has it. */
+export function RuntimeChoice({ value, onChange, server, id = "runtime" }: { value: Runtime; onChange: (v: Runtime) => void; server?: Server; id?: string }) {
+  const youki = hasYouki(server);
+  const options: [Runtime, string, string, boolean][] = [
+    ["default", "Docker's default (runc)", "Works with every image and compose setting. The safe choice.", true],
+    ["youki", "youki", "Written in Rust: starts containers faster and uses a little less memory. A few setups may not work on it yet.", youki || value === "youki"],
+  ];
+  return (
+    <div className="grid gap-3">
+      <RadioGroup value={value} onValueChange={(v) => onChange(v as Runtime)} aria-label="Container runtime" className="grid gap-3 sm:grid-cols-2">
+        {options.map(([k, name, text, usable]) => (
+          <Label key={k} htmlFor={`${id}-${k}`} className={cn("has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 items-start gap-3 rounded-lg border p-4 leading-normal", !usable && "opacity-60")}>
+            <RadioGroupItem id={`${id}-${k}`} value={k} disabled={!usable} className="mt-0.5" /><span className="grid gap-1">{name}<span className="text-muted-foreground font-normal">{text}</span></span>
+          </Label>
+        ))}
+      </RadioGroup>
+      {!youki && server && (
+        <div className="grid gap-2">
+          <p className="text-muted-foreground text-sm">{value === "youki" ? `${serverName(server)} doesn't have youki any more, so this app can't start there until it's added back.` : `${serverName(server)} doesn't have youki yet.`} Add it by running this on the server, then come back here:</p>
+          <Code label="On the server">{ADD_YOUKI}</Code>
+        </div>
+      )}
+    </div>
+  );
+}
 
 /** A server is online while its agent reports; it does so every 20 seconds. */
 export const online = (s: Server) => age(s.reported_at) < 90;
